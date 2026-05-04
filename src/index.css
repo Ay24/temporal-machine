@@ -1,0 +1,367 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================
+   ERA CSS CUSTOM PROPERTIES
+   Applied to :root and updated by useEraTheme
+   ======================================== */
+:root {
+  --era-bg: #0a0a0a;
+  --era-surface: rgba(20, 20, 20, 0.85);
+  --era-text: #ffffff;
+  --era-accent: #e0c070;
+  --era-accent-rgb: 224, 192, 112;
+  --era-border: rgba(255,255,255,0.15);
+  --era-font: 'Inter', sans-serif;
+  --era-border-radius: 12px;
+  --era-blur: 16px;
+  --era-overlay-opacity: 0.6;
+  --era-glow: 0 0 30px rgba(224, 192, 112, 0.4);
+  --era-scanlines: 0;
+  --era-grain: 0;
+  --era-transition-speed: 0.6s;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+body {
+  font-family: var(--era-font);
+  color: var(--era-text);
+  transition:
+    background 0.8s ease,
+    color 0.6s ease;
+}
+
+/* ========================================
+   ERA TRANSITION — smooth morph on root vars
+   ======================================== */
+.era-transition * {
+  transition:
+    background-color var(--era-transition-speed) ease,
+    color var(--era-transition-speed) ease,
+    border-color var(--era-transition-speed) ease,
+    box-shadow var(--era-transition-speed) ease,
+    backdrop-filter var(--era-transition-speed) ease,
+    font-family var(--era-transition-speed) ease;
+}
+
+/* ========================================
+   FILM GRAIN OVERLAY  (eras: analog)
+   ======================================== */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.film-grain-overlay.active {
+  opacity: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 150px 150px;
+  animation: filmGrain 0.4s steps(1) infinite;
+  mix-blend-mode: overlay;
+}
+
+/* ========================================
+   CRT SCANLINES  (era: CRT)
+   ======================================== */
+.crt-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 49;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.35) 2px,
+    rgba(0, 0, 0, 0.35) 4px
+  );
+}
+.crt-scanlines.active {
+  opacity: 1;
+}
+
+/* Moving scan line */
+.crt-scan-sweep {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(0, 255, 0, 0.06),
+    transparent
+  );
+  pointer-events: none;
+  z-index: 48;
+  opacity: 0;
+  animation: scanLine 8s linear infinite;
+  transition: opacity 0.5s ease;
+}
+.crt-scan-sweep.active {
+  opacity: 1;
+}
+
+/* CRT screen curvature vignette */
+.crt-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 47;
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 80px rgba(0,0,0,0.9),
+    inset 0 0 160px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.crt-vignette.active {
+  opacity: 1;
+}
+
+/* ========================================
+   VHS REWIND TRANSITION
+   ======================================== */
+@keyframes vhsRoll {
+  0%   { transform: scaleY(1) skewX(0deg);   filter: brightness(2) saturate(0); }
+  20%  { transform: scaleY(1.06) skewX(-4deg); filter: brightness(0.2) hue-rotate(120deg) saturate(3); }
+  40%  { transform: scaleY(0.95) skewX(3deg);  filter: brightness(1.8) hue-rotate(240deg); }
+  60%  { transform: scaleY(1.03) skewX(-2deg); filter: brightness(0.5) saturate(0); }
+  80%  { transform: scaleY(0.98) skewX(1deg);  filter: brightness(1.2) hue-rotate(30deg); }
+  100% { transform: scaleY(1) skewX(0deg);   filter: brightness(1) saturate(1); }
+}
+
+.vhs-rewind-effect {
+  animation: vhsRoll 0.5s ease-out forwards;
+}
+
+/* ========================================
+   FILM BURN TRANSITION
+   ======================================== */
+@keyframes filmBurn {
+  0%   { opacity: 0; background-position: 0% 0%; }
+  30%  { opacity: 1; }
+  70%  { opacity: 1; background-position: 100% 100%; }
+  100% { opacity: 0; }
+}
+
+.film-burn-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  background: radial-gradient(ellipse at center, #ff8800 0%, #cc4400 40%, #000 100%);
+  opacity: 0;
+}
+.film-burn-overlay.active {
+  animation: filmBurn 0.7s ease-in-out forwards;
+}
+
+/* ========================================
+   GLITCH TRANSITION
+   ======================================== */
+@keyframes rgbSplit {
+  0%   { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  20%  { clip-path: inset(20% 0 60% 0); transform: translate(-8px, 2px); filter: hue-rotate(90deg); }
+  40%  { clip-path: inset(60% 0 20% 0); transform: translate(8px, -3px); filter: hue-rotate(200deg); }
+  60%  { clip-path: inset(40% 0 40% 0); transform: translate(-4px, 4px); }
+  80%  { clip-path: inset(0 0 80% 0); transform: translate(4px, -1px); filter: hue-rotate(300deg); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+
+.glitch-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 101;
+  opacity: 0;
+  transition: opacity 0.1s;
+  background: inherit;
+}
+.glitch-overlay.active {
+  opacity: 1;
+  animation: rgbSplit 0.4s steps(3) forwards;
+}
+
+/* ========================================
+   SEPIA / ANALOG OVERLAY
+   ======================================== */
+.sepia-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 46;
+  background: rgba(100, 60, 20, 0);
+  mix-blend-mode: color;
+  transition: background 0.8s ease;
+}
+.sepia-overlay.active {
+  background: rgba(100, 60, 20, 0.35);
+}
+
+/* ========================================
+   KNOB
+   ======================================== */
+.knob-container {
+  position: relative;
+  user-select: none;
+  cursor: grab;
+  filter: drop-shadow(0 0 20px rgba(var(--era-accent-rgb), 0.5));
+  transition: filter 0.6s ease;
+}
+.knob-container:active {
+  cursor: grabbing;
+}
+
+/* ========================================
+   YEAR DISPLAY
+   ======================================== */
+.year-display {
+  font-family: var(--era-font);
+  color: var(--era-text);
+  text-shadow: 0 0 20px rgba(var(--era-accent-rgb), 0.8);
+  transition: font-family 0.8s ease, color 0.6s ease, text-shadow 0.6s ease;
+  letter-spacing: 0.02em;
+}
+
+/* ========================================
+   GLASS OVERLAY PANEL
+   ======================================== */
+.glass-panel {
+  background: var(--era-surface);
+  backdrop-filter: blur(var(--era-blur));
+  -webkit-backdrop-filter: blur(var(--era-blur));
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-border-radius);
+  box-shadow: var(--era-glow);
+  transition:
+    background 0.6s ease,
+    backdrop-filter 0.6s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease,
+    border-radius 0.4s ease;
+}
+
+/* ========================================
+   GENRE PILL
+   ======================================== */
+.genre-pill {
+  font-family: var(--era-font);
+  color: var(--era-text);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-border-radius);
+  background: rgba(var(--era-accent-rgb), 0.08);
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+.genre-pill.active,
+.genre-pill:hover {
+  background: rgba(var(--era-accent-rgb), 0.25);
+  border-color: var(--era-accent);
+  color: var(--era-accent);
+  box-shadow: 0 0 12px rgba(var(--era-accent-rgb), 0.4);
+}
+
+/* ========================================
+   MUTE PROMPT
+   ======================================== */
+.mute-prompt {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* ========================================
+   SCROLLBAR HIDE
+   ======================================== */
+::-webkit-scrollbar { display: none; }
+
+/* ========================================
+   ERA-SPECIFIC FONT KEYFRAMES
+   ======================================== */
+@keyframes filmGrain {
+  0%   { background-position: 0% 0% }
+  10%  { background-position: -5% -5% }
+  20%  { background-position: 10% 10% }
+  30%  { background-position: -15% 5% }
+  40%  { background-position: 5% -10% }
+  50%  { background-position: -5% 15% }
+  60%  { background-position: 15% 5% }
+  70%  { background-position: 0% 10% }
+  80%  { background-position: -10% 5% }
+  90%  { background-position: 5% -5% }
+  100% { background-position: 0% 0% }
+}
+
+@keyframes scanLine {
+  0%   { transform: translateY(-100%) }
+  100% { transform: translateY(100vh) }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 15px rgba(var(--era-accent-rgb), 0.4) }
+  50%       { box-shadow: 0 0 35px rgba(var(--era-accent-rgb), 0.9), 0 0 60px rgba(var(--era-accent-rgb), 0.4) }
+}
+
+@keyframes digitRoll {
+  0%   { transform: translateY(0); opacity: 1; }
+  40%  { transform: translateY(-60%); opacity: 0; }
+  60%  { transform: translateY(60%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.digit-roll {
+  animation: digitRoll 0.25s ease-in-out;
+}
+
+/* ========================================
+   NEON GLOW (76-89 era)
+   ======================================== */
+.neon-glow {
+  text-shadow:
+    0 0 7px #fff,
+    0 0 10px #fff,
+    0 0 21px #fff,
+    0 0 42px var(--era-accent),
+    0 0 82px var(--era-accent),
+    0 0 92px var(--era-accent);
+}
+
+/* ========================================
+   SKEUOMORPHIC BUTTON STYLE
+   ======================================== */
+.skeu-button {
+  background: linear-gradient(180deg, #f0f0f0 0%, #c0c0c0 50%, #a0a0a0 100%);
+  border: 2px solid #888;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    0 4px 8px rgba(0,0,0,0.5),
+    0 1px 2px rgba(0,0,0,0.3);
+  color: #333;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 640px) {
+  .year-display { font-size: 4rem !important; }
+}
