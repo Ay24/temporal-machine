@@ -52,7 +52,9 @@ export default function ExplorePage() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        height: '100vh',
+        overflowY: 'auto',
+        overflowX: 'hidden',
         background: active
           ? active.gradient
           : 'linear-gradient(160deg,#080810 0%,#0e0e1e 40%,#12121f 100%)',
